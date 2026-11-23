@@ -3,6 +3,12 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+# Local copy of the Step 4 cleaned dataset (~1 GB, lives on Kaggle)
+step4_clean_v1/
+step4_clean_v1.zip
+
+# Chart zips are rebuilt by the notebooks; the PNGs in artifacts/ are committed for the team
+artifacts/*.zip
 
 # Python and Jupyter
 __pycache__/
