@@ -1,4 +1,4 @@
-"""Reusable scikit-learn Pipeline builders and model interpretation utilities."""
+"""Các hàm xây dựng Pipeline tiền xử lý của scikit-learn và giải thích mô hình bằng Permutation Importance."""
 from __future__ import annotations
 
 from typing import Sequence
@@ -17,7 +17,7 @@ def build_tabular_preprocessor(
     min_category_freq: int | float | None = None,
     scale_numeric: bool = True,
 ) -> ColumnTransformer:
-    """Construct a leakage-free ColumnTransformer for numeric and categorical features."""
+    """Tạo bộ biến đổi ColumnTransformer chống rò rỉ dữ liệu cho các cột số và cột phân loại."""
     num_steps: list[tuple[str, object]] = [("imputer", SimpleImputer(strategy="median"))]
     if scale_numeric:
         num_steps.append(("scaler", StandardScaler()))
@@ -50,7 +50,7 @@ def compute_permutation_importance_df(
     random_state: int = 42,
     max_samples: int | None = 15_000,
 ) -> pd.DataFrame:
-    """Compute feature-level permutation importance on held-out test data."""
+    """Tính độ quan trọng đặc trưng bằng phương pháp hoán vị (Permutation Importance) trên tập Test độc lập."""
     if max_samples is not None and len(X_eval) > max_samples:
         rng = np.random.default_rng(random_state)
         idx = rng.choice(len(X_eval), size=max_samples, replace=False)

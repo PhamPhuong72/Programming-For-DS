@@ -1,4 +1,4 @@
-"""Reusable data discovery, memory-safe Parquet streaming, and statistical utilities."""
+"""Các tiện ích tự động dò đường dẫn dữ liệu, đọc phân mảnh Parquet tiết kiệm RAM và thống kê suy luận."""
 from __future__ import annotations
 
 import ast
@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
+# Cấu hình nạp CSV an toàn: chỉ xem ô rỗng là thiếu để không làm mất tài khoản có username == "null"
 NA_SAFE_KWARGS = dict(keep_default_na=False, na_values=[""])
 
 REQUIRED_STEP4_FILES = {
@@ -23,7 +24,7 @@ REQUIRED_STEP4_FILES = {
 
 
 def find_project_root(start: Path | None = None) -> Path:
-    """Locate the repository root from either root or notebooks/ directory."""
+    """Xác định thư mục gốc của kho mã nguồn dù chạy từ thư mục gốc hay từ thư mục notebooks/."""
     origin = (start or Path.cwd()).resolve()
     for candidate in (origin, *origin.parents):
         if (candidate / "environment.yml").exists() or (candidate / "src" / "audit.py").exists():
@@ -39,7 +40,7 @@ def _is_valid_step4_dir(folder: Path) -> bool:
 
 
 def resolve_clean_dataset_dir(root: Path | None = None) -> Path:
-    """Locate step4_clean_v1 locally under data/processed/ or on Kaggle (/kaggle/input)."""
+    """Tự động tìm thư mục dữ liệu đã làm sạch step4_clean_v1 trên máy cục bộ hoặc môi trường Kaggle."""
     proj = find_project_root(root)
     kaggle_input = Path("/kaggle/input")
     kaggle_working = Path("/kaggle/working")
@@ -81,7 +82,7 @@ def resolve_clean_dataset_dir(root: Path | None = None) -> Path:
 
 
 def resolve_raw_dataset_dir(root: Path | None = None) -> Path | None:
-    """Return directory containing raw CSVs if available locally or on Kaggle."""
+    """Trả về đường dẫn thư mục chứa 3 tệp CSV gốc nếu có sẵn trên máy hoặc trên Kaggle."""
     proj = find_project_root(root)
     candidates = [proj / "data" / "raw", proj / "data", Path("/kaggle/input")]
     for base in candidates:
@@ -96,13 +97,13 @@ def resolve_raw_dataset_dir(root: Path | None = None) -> Path | None:
 def load_clean_tables(
     root: Path | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, list[Path], dict[str, pd.DataFrame]]:
-    """Load AnimeList_clean, UserList_clean, sorted Parquet part paths, and audit logs."""
+    """Nạp bảng AnimeList_clean, UserList_clean, danh sách 27 phần Parquet và các tệp nhật ký làm sạch."""
     clean_dir = resolve_clean_dataset_dir(root)
     anime = pd.read_csv(clean_dir / "AnimeList_clean.csv", **NA_SAFE_KWARGS)
     users = pd.read_csv(clean_dir / "UserList_clean.csv", **NA_SAFE_KWARGS)
     parts = sorted((clean_dir / "user_anime_list_parts").glob("*.parquet"))
     if not parts:
-        raise FileNotFoundError(f"Không có file Parquet trong {clean_dir / 'user_anime_list_parts'}")
+        raise FileNotFoundError(f"Không tìm thấy tệp Parquet nào trong {clean_dir / 'user_anime_list_parts'}")
     logs = {
         "manifest": pd.read_csv(clean_dir / "manifest.csv"),
         "row_log": pd.read_csv(clean_dir / "row_count_log.csv"),
@@ -115,7 +116,7 @@ def iter_list_parts(
     parts: Sequence[Path],
     columns: Sequence[str] | None = None,
 ) -> Iterator[tuple[int, pd.DataFrame]]:
-    """Stream cleaned UserAnimeList Parquet parts one by one with column projection."""
+    """Đọc tuần tự từng phân mảnh Parquet của bảng UserAnimeList_clean kèm phép chiếu cột cần thiết."""
     cols = list(columns) if columns is not None else None
     for idx, path in enumerate(parts, start=1):
         yield idx, pd.read_parquet(path, columns=cols)
@@ -128,7 +129,7 @@ def bootstrap_ci(
     ci: float = 0.95,
     seed: int = 42,
 ) -> tuple[float, float, float]:
-    """Compute point estimate and percentile bootstrap confidence interval (Criterion D5)."""
+    """Tính ước lượng điểm và khoảng tin cậy phân vị Bootstrap theo lô vector hóa (Tiêu chí D5)."""
     arr = pd.Series(values).dropna().to_numpy(dtype=float)
     if len(arr) == 0:
         return np.nan, np.nan, np.nan
@@ -137,7 +138,7 @@ def bootstrap_ci(
         return point, point, point
     rng = np.random.default_rng(seed)
     n = len(arr)
-    # Vectorized bootstrap in batches to bound peak RAM on large arrays
+    # Chia lô nhỏ để giới hạn bộ nhớ đỉnh khi mảng đầu vào lớn
     batch_size = min(200, n_boot)
     stats_list: list[np.ndarray] = []
     remaining = n_boot
@@ -160,7 +161,7 @@ def bootstrap_ci(
 
 
 def extract_franchise_relations(anime_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Parse `related` dictionary strings into anime-level franchise roles and Prequel->Sequel edges."""
+    """Giải mã cột văn bản `related` thành vai trò nhượng quyền của từng anime và các cặp cạnh Prequel -> Sequel."""
     valid_ids = set(anime_df["anime_id"].astype(int))
     roles: list[dict] = []
     edges: list[dict] = []
@@ -236,7 +237,7 @@ def extract_franchise_relations(anime_df: pd.DataFrame) -> tuple[pd.DataFrame, p
 
 
 def setup_plot_style() -> None:
-    """Configure consistent Matplotlib & Seaborn styling with full Vietnamese Unicode support."""
+    """Thiết lập giao diện đồ thị Matplotlib & Seaborn đồng nhất và hỗ trợ đầy đủ dấu tiếng Việt."""
     sns.set_theme(style="whitegrid", context="notebook")
     plt.rcParams.update(
         {

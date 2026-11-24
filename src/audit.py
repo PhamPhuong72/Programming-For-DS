@@ -1,4 +1,4 @@
-"""Reusable quality-audit and row-count verification helpers (D1 & Section 3.4)."""
+"""Các hàm hỗ trợ kiểm toán chất lượng dữ liệu và báo cáo thay đổi số dòng (Tiêu chí D1 & Mục 3.4)."""
 from __future__ import annotations
 
 from typing import Sequence
@@ -15,15 +15,15 @@ def report_row_change(
     after: pd.DataFrame | int,
     reason: str,
 ) -> dict:
-    """Report change in row count; caller must provide an explicit justification."""
+    """Báo cáo thay đổi số lượng dòng trước và sau mỗi bước lọc/làm sạch; bắt buộc nêu rõ lý do."""
     if not reason.strip():
-        raise ValueError("Explain why the data changed.")
+        raise ValueError("Cần giải thích rõ lý do vì sao số lượng dòng thay đổi.")
     n_before = _row_len(before)
     n_after = _row_len(after)
     delta = n_after - n_before
     pct = (delta / n_before * 100.0) if n_before > 0 else 0.0
     print(
-        f"[AUDIT] {step}: {n_before:,} -> {n_after:,} dòng "
+        f"[KIỂM TOÁN] {step}: {n_before:,} -> {n_after:,} dòng "
         f"({delta:+,} | {pct:+.2f}%) | Lý do: {reason}"
     )
     return {
@@ -45,9 +45,9 @@ def verify_merge(
     how: str,
     reason: str,
 ) -> dict:
-    """Verify table merge cardinality, row counts, and unmatched keys (Criterion D1)."""
+    """Kiểm chứng phép gộp bảng: đối chiếu số dòng trước/sau và số khóa không khớp hai phía (Tiêu chí D1)."""
     if not reason.strip():
-        raise ValueError("Provide a reason for the merge.")
+        raise ValueError("Cần nêu rõ lý do thực hiện phép gộp bảng.")
     keys = [on] if isinstance(on, str) else list(on)
     left_keys = set(left[keys[0]].dropna()) if len(keys) == 1 else set(map(tuple, left[keys].dropna().to_numpy()))
     right_keys = set(right[keys[0]].dropna()) if len(keys) == 1 else set(map(tuple, right[keys].dropna().to_numpy()))
@@ -55,9 +55,9 @@ def verify_merge(
     unmatched_right = len(right_keys - left_keys)
     delta = len(merged) - len(left)
     print(
-        f"[MERGE D1] {step} ({how} on {keys}): "
-        f"left={len(left):,}, right={len(right):,} -> merged={len(merged):,} ({delta:+,}) | "
-        f"unmatched left keys={unmatched_left:,}, unmatched right keys={unmatched_right:,} | "
+        f"[GỘP BẢNG D1] {step} (kiểu '{how}' trên khóa {keys}): "
+        f"bảng trái={len(left):,}, bảng phải={len(right):,} -> sau gộp={len(merged):,} ({delta:+,}) | "
+        f"khóa trái chưa khớp={unmatched_left:,}, khóa phải chưa khớp={unmatched_right:,} | "
         f"Lý do: {reason}"
     )
     return {
@@ -74,7 +74,7 @@ def verify_merge(
 
 
 def missing_overview(df: pd.DataFrame) -> pd.DataFrame:
-    """Counts and percentages of missing values per column."""
+    """Tổng hợp số lượng và tỷ lệ phần trăm giá trị khuyết thiếu của từng cột."""
     return (
         pd.DataFrame(
             {

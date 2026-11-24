@@ -1,4 +1,4 @@
-"""Reusable audit, data-loading, statistical, and modeling helpers for the MyAnimeList project."""
+"""Các module hỗ trợ kiểm toán dữ liệu, nạp dữ liệu phân mảnh Parquet, thống kê và học máy cho dự án MyAnimeList."""
 
 from .audit import missing_overview, report_row_change, verify_merge
 from .utils import (
