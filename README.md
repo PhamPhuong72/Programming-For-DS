@@ -42,7 +42,7 @@ Trên [trang Code công khai của dataset gốc](https://www.kaggle.com/dataset
 **Điểm khác biệt cốt lõi của đồ án nhóm:**
 - **Tự kiểm toán & làm sạch từ 3 bảng thô gốc** thay vì dùng bản lọc sẵn của tác giả; phát hiện và bảo toàn tài khoản thật có `username == "null"` (261 dòng), sửa 313 thời lượng tính bằng giây, khử 373 ngày phát sóng tự điền năm 2018 và các giá trị tràn số học (`65,535`, `16,777,215`).
 - **Kiểm soát chặt biến nhiễu và thiên lệch chọn mẫu ở cả 4 câu hỏi Non-ML** (loại `Plan to Watch` khỏi mẫu số tỷ lệ bỏ dở; tách độ trễ xem `watch_lag_years`; đối sánh điểm Phần 1 -> Phần 2 trên *cùng một tài khoản* để chứng minh Nghịch lý Simpson; chuẩn hóa độ hào phóng `user_score_leniency`).
-- **Thiết kế 2 bài toán Học máy chống rò rỉ dữ liệu nghiêm ngặt:** Tính lịch sử người dùng theo cơ chế *Leave-One-Out* kèm chia Train/Test và 4 fold theo băm MD5 của `username` (Q5), và chỉ dùng siêu dữ liệu tiền sản xuất kèm `Temporal Split` $\le 2015 \to 2016\text{–}2018$ (Q6).
+- **Thiết kế 2 bài toán Học máy chống rò rỉ dữ liệu:** Q5 chia Train/Test và fold theo băm MD5 của `username`, và chỉ tính thói quen người dùng từ phần danh sách tách riêng khỏi các dòng cần dự báo; Q6 chỉ dùng siêu dữ liệu tiền sản xuất kèm `Temporal Split` $\le 2015 \to 2016\text{–}2018$.
 
 ---
 
@@ -57,7 +57,7 @@ Trên [trang Code công khai của dataset gốc](https://www.kaggle.com/dataset
 
 ### 3.2. Nhóm 2: Học máy có giám sát (Câu hỏi 5 – 6)
 
-- **Câu hỏi 5 (`ML – Classification` — Trần Trọng Tú):** Dự báo xác suất người dùng sẽ **bỏ dở (`Dropped = 1`)** thay vì **hoàn thành (`Completed = 0`)** một bộ anime TV đã phát sóng xong, tốt hơn đoán ngẫu nhiên bao nhiêu, dựa trên lịch sử xem các bộ khác của người dùng và siêu dữ liệu anime (chia theo băm MD5 của `username`, 4 fold, tối ưu `PR-AUC` trong `scikit-learn Pipeline`).
+- **Câu hỏi 5 (`ML – Classification` — Trần Trọng Tú):** Dự báo xác suất người dùng sẽ **bỏ dở (`Dropped = 1`)** thay vì **hoàn thành (`Completed = 0`)** một bộ anime TV đã phát sóng xong, tốt hơn đoán ngẫu nhiên bao nhiêu, dựa trên lịch sử xem các bộ khác của người dùng và siêu dữ liệu anime (chia theo băm MD5 của `username`, 4 fold, tối ưu `PR-AUC` trong `scikit-learn Pipeline`). Bản cơ bản nằm ở `notebooks/04_data_analysis.ipynb`; **kết quả chính nằm ở `notebooks/06_q5_experiments.ipynb`**.
 - **Câu hỏi 6 (`ML – Regression` — Phạm Phương):** Dự báo điểm đánh giá cộng đồng (`score_clean`) của anime sắp ra mắt chỉ từ thông tin tiền sản xuất (`Temporal Split` $\le 2015 \to 2016\text{–}2018$ + `TimeSeriesSplit`, tối ưu `RMSE` trong `scikit-learn Pipeline`).
 
 ---
@@ -69,7 +69,11 @@ Trên [trang Code công khai của dataset gốc](https://www.kaggle.com/dataset
 3. **Không có "lạm phát điểm theo thời gian" — Điểm cao đến từ độ trễ sàng lọc kho lưu trữ (Q2):** Điểm chấm trung bình theo quý giảm từ **`7.69` (`2006Q1`) xuống `7.37` (`2018Q1`)**. Người xem trực tiếp ngay năm chiếu chấm trung bình **`7.454`**, thấp hơn **`0.34–0.36` điểm** so với người tìm xem lại sau 1–5 năm (**`7.80–7.82`**).
 4. **Thâm niên xem càng cao, người dùng càng chấm điểm khắt khe (Q4):** Chỉ số chuẩn hóa `user_score_leniency` giảm đơn điệu từ **`+0.441` điểm** ở nhóm *Casual (10–50 bộ)* xuống **`-0.136` điểm** ở nhóm *Power Watchers (401+ bộ)* ($r_s = -0.2102, p < 10^{-169}$), dù nhóm *Power* có tỷ lệ hoàn thành cao nhất (**84.71%**).
 5. **Mô hình dự báo chống rò rỉ đạt hiệu quả thực tiễn rõ rệt (Q5 & Q6):**
-   - **Q5 (Classification):** `HistGradientBoostingClassifier` đạt **`Test PR-AUC = 0.3803`** (gấp **4.69×** Baseline `0.0811`) và **`ROC-AUC = 0.8594`** (`Recall = 81.96%`, `Precision = 21.46%`) trên tập người dùng mới.
+   - **Q5 (Classification, kết quả chính từ notebook `06`):** `LightGBM` đã tune đạt **`Test PR-AUC = 0.5131`** (CI 95%: `0.4921–0.5340`, gấp **6.16×** Baseline `0.0833`), **`ROC-AUC = 0.8900`** (`Precision = 46.46%`, `Recall = 53.53%` ở ngưỡng 0.5) trên **4,802 người dùng mới** (359,884 dòng, mẫu 30,000 người).
+     - Mốc chỉ dùng đặc trưng cơ bản trên cùng dữ liệu đạt `0.4257`; chênh lệch **`+0.0874`** (CI 95%: `0.0822–0.0932`).
+     - Đặc trưng đóng góp nhiều nhất: CV PR-AUC của LightGBM tăng từ `0.4168` lên `0.4912` khi thêm thói quen người dùng, thống kê của anime và SVD. Xử lý lệch lớp (gồm SMOTE) và đổi cách tiền xử lý không làm PR-AUC tăng đáng kể.
+     - Giới hạn: đánh giá hồi cứu (lịch sử có thể gồm bộ xem sau), chưa kiểm chứng cho anime mới, xác suất đầu ra cao hơn tỷ lệ thực tế.
+     - Bản cơ bản ở notebook `04` (4,000 người, đặc trưng Leave-One-Out) đạt `PR-AUC = 0.3803`; hai bản khác dữ liệu và cách tạo đặc trưng nên không so trực tiếp.
    - **Q6 (Regression):** Chỉ từ metadata tiền sản xuất, `HistGradientBoostingRegressor` giảm **Test RMSE trên giai đoạn 2016–2018 từ `0.8979` xuống `0.6706`** (`MAE = 0.5082`, **$R^2 = 0.4288$**), đồng thời chỉ ra kịch bản gốc (`Original`, `MAE = 0.556`) rủi ro biến động cao hơn `Light novel` (`0.446`).
 
 ---
@@ -78,12 +82,13 @@ Trên [trang Code công khai của dataset gốc](https://www.kaggle.com/dataset
 
 ```text
 Programming-For-DS/
-├── notebooks/                                  # 5 Jupyter Notebooks chính theo đúng quy trình đồ án
+├── notebooks/                                  # 5 notebook theo quy trình đồ án và 1 notebook thí nghiệm Q5
 │   ├── 01_data_collection.ipynb                # Pha 3.1: Chủ đề, nguồn, giấy phép & phương pháp thu thập
 │   ├── 02_data_exploration.ipynb               # Pha 3.2: EDA, kiểm toán chất lượng, làm sạch & kiểm định 80M dòng
 │   ├── 03_question_formulation.ipynb           # Pha 3.3: Đặt 6 câu hỏi nghiên cứu, tiêu chí D1–D6 & đặc tả ML
 │   ├── 04_data_analysis.ipynb                  # Pha 3.4: Phân tích thống kê (Q1–Q4) & Pipeline Học máy (Q5–Q6)
 │   ├── 05_project_summary.ipynb                # Pha 3.5: Tổng kết insights, hạn chế, hướng mở rộng & phản tư cá nhân
+│   ├── 06_q5_experiments.ipynb                 # Q5 mở rộng (kết quả chính): đặc trưng, lệch lớp, nhiều model, ngưỡng
 │   └── preprocessing_pipeline/                 # Chuỗi notebook kiểm toán thô & đóng gói Parquet trên Kaggle (Steps 1–5)
 │
 ├── src/                                        # Các module Python tái sử dụng
@@ -123,6 +128,9 @@ conda activate csc17104-final
 
 # Cách 2 (Sử dụng pip):
 pip install -r requirements.txt
+
+# Chỉ cần cho notebook 06 (chưa có trong hai file môi trường ở trên):
+pip install lightgbm imbalanced-learn
 ```
 
 ### Bước 2: Tải dữ liệu sạch vào `data/processed/`
@@ -137,9 +145,10 @@ kaggle datasets download -d chuyenhocielts/myanimelist-clean -p data/processed -
 
 ### Bước 3: Chạy các Notebook theo đúng thứ tự
 
-Khởi động JupyterLab (`jupyter lab`) và chạy tuần tự từ `01` đến `05`:
+Khởi động JupyterLab (`jupyter lab`) và chạy tuần tự từ `01` đến `05`; notebook `06` chạy độc lập sau khi có dữ liệu sạch:
 1. `notebooks/01_data_collection.ipynb` — Bối cảnh thu thập, giấy phép và sai lệch mẫu.
 2. `notebooks/02_data_exploration.ipynb` — Khám phá dữ liệu, đối chiếu log làm sạch và kiểm định 27 phân mảnh Parquet (~1.5 phút).
 3. `notebooks/03_question_formulation.ipynb` — Đặc tả 6 câu hỏi nghiên cứu và ma trận tiêu chí.
 4. `notebooks/04_data_analysis.ipynb` — Phân tích chuyên sâu Q1–Q4 và huấn luyện/đánh giá các Pipeline ML Q5–Q6 (~5–7 phút).
 5. `notebooks/05_project_summary.ipynb` — Tổng hợp phát hiện chính, hạn chế, hướng mở rộng và phản tư cá nhân.
+6. `notebooks/06_q5_experiments.ipynb` — Thí nghiệm mở rộng Q5 (khoảng 2.5 giờ CPU trên Kaggle; trên Kaggle cần gắn dataset sạch và bật Internet). Đặt biến môi trường `Q5_QUICK=1` để chạy thử nhanh trên mẫu nhỏ.
