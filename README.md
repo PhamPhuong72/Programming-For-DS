@@ -58,7 +58,9 @@ Trên [trang Code công khai của dataset gốc](https://www.kaggle.com/dataset
 ### 3.2. Nhóm 2: Học máy có giám sát (Câu hỏi 5 – 6)
 
 - **Câu hỏi 5 (`ML – Classification` — Trần Trọng Tú):** Dự báo xác suất người dùng sẽ **bỏ dở (`Dropped = 1`)** thay vì **hoàn thành (`Completed = 0`)** một bộ anime TV đã phát sóng xong, tốt hơn đoán ngẫu nhiên bao nhiêu, dựa trên lịch sử xem các bộ khác của người dùng và siêu dữ liệu anime (chia theo băm MD5 của `username`, 4 fold, tối ưu `PR-AUC` trong `scikit-learn Pipeline`). Bản cơ bản nằm ở `notebooks/04_data_analysis.ipynb`; **kết quả chính nằm ở `notebooks/06_q5_experiments.ipynb`**.
-- **Câu hỏi 6 (`ML – Regression` — Phạm Phương):** Dự báo điểm đánh giá cộng đồng (`score_clean`) của anime sắp ra mắt chỉ từ thông tin tiền sản xuất (`Temporal Split` $\le 2015 \to 2016\text{–}2018$ + `TimeSeriesSplit`, tối ưu `RMSE` trong `scikit-learn Pipeline`).
+- **Câu hỏi 6 (`ML – Regression` — Phạm Phương):** Đánh giá hồi cứu khả năng dự báo `score_clean` từ metadata anime, huấn luyện trên anime khởi chiếu đến 2015 và kiểm tra trên giai đoạn 2016–2018. **Bản chính: [07_q6_experiments.ipynb](notebooks/07_q6_experiments.ipynb)**; phần Q6 trong notebook `04` đã deprecated. Bản mới so sánh 10 bộ đặc trưng, 6 mô hình học và Dummy, thử mã hóa mọi thể loại/studio, kiểm định bằng 5 cửa sổ năm rồi tune top 3 cặp trước khi mở Test. Metadata chưa được xác minh đã có trước phát sóng.
+
+  **Chạy Q6 trên Kaggle:** upload riêng notebook `07`, gắn dataset [myanimelist-clean](https://www.kaggle.com/datasets/chuyenhocielts/myanimelist-clean), chọn **Run All**. Không cần `src/`, notebook khác, Internet hay GPU. Notebook tự dò `AnimeList_clean.csv` trong `/kaggle/input` và ghi CSV/PNG/tóm tắt vào `/kaggle/working/q6_experiments`. Nếu có nhiều bản dữ liệu, đặt `DATA_PATH` ở cell cấu hình. Chạy local dùng CSV trong `data/processed/` hoặc `step4_clean_v1.zip` ở repo; kết quả lưu tại `artifacts/q6_experiments`.
 
 ---
 
@@ -74,7 +76,7 @@ Trên [trang Code công khai của dataset gốc](https://www.kaggle.com/dataset
      - Đặc trưng đóng góp nhiều nhất: CV PR-AUC của LightGBM tăng từ `0.4168` lên `0.4912` khi thêm thói quen người dùng, thống kê của anime và SVD. Xử lý lệch lớp (gồm SMOTE) và đổi cách tiền xử lý không làm PR-AUC tăng đáng kể.
      - Giới hạn: đánh giá hồi cứu (lịch sử có thể gồm bộ xem sau), chưa kiểm chứng cho anime mới, xác suất đầu ra cao hơn tỷ lệ thực tế.
      - Bản cơ bản ở notebook `04` (4,000 người, đặc trưng Leave-One-Out) đạt `PR-AUC = 0.3803`; hai bản khác dữ liệu và cách tạo đặc trưng nên không so trực tiếp.
-   - **Q6 (Regression):** Chỉ từ metadata tiền sản xuất, `HistGradientBoostingRegressor` giảm **Test RMSE trên giai đoạn 2016–2018 từ `0.8979` xuống `0.6706`** (`MAE = 0.5082`, **$R^2 = 0.4288$**), đồng thời chỉ ra kịch bản gốc (`Original`, `MAE = 0.556`) rủi ro biến động cao hơn `Light novel` (`0.446`).
+   - **Q6 (kết quả lịch sử, bản deprecated ở notebook `04`):** `HistGradientBoostingRegressor` giảm Test RMSE từ `0.8979` xuống `0.6706` (`MAE = 0.5082`, `R² = 0.4288`). Không dùng các số này làm kết quả của thiết kế mới. Kết quả chính được tạo khi chạy notebook `07`, kèm `test_metrics.csv`, `summary.md` và `run_manifest.json` để truy vết cấu hình, dữ liệu và giới hạn đánh giá hồi cứu.
 
 ---
 
@@ -86,9 +88,10 @@ Programming-For-DS/
 │   ├── 01_data_collection.ipynb                # Pha 3.1: Chủ đề, nguồn, giấy phép & phương pháp thu thập
 │   ├── 02_data_exploration.ipynb               # Pha 3.2: EDA, kiểm toán chất lượng, làm sạch & kiểm định 80M dòng
 │   ├── 03_question_formulation.ipynb           # Pha 3.3: Đặt 6 câu hỏi nghiên cứu, tiêu chí D1–D6 & đặc tả ML
-│   ├── 04_data_analysis.ipynb                  # Pha 3.4: Phân tích thống kê (Q1–Q4) & Pipeline Học máy (Q5–Q6)
+│   ├── 04_data_analysis.ipynb                  # Pha 3.4: Q1–Q4, Q5 cơ bản; Q6 deprecated
 │   ├── 05_project_summary.ipynb                # Pha 3.5: Tổng kết insights, hạn chế, hướng mở rộng & phản tư cá nhân
 │   ├── 06_q5_experiments.ipynb                 # Q5 mở rộng (kết quả chính): đặc trưng, lệch lớp, nhiều model, ngưỡng
+│   ├── 07_q6_experiments.ipynb                 # Q6 chính: đặc trưng × mô hình, CV theo năm; chạy độc lập trên Kaggle
 │   └── preprocessing_pipeline/                 # Chuỗi notebook kiểm toán thô & đóng gói Parquet trên Kaggle (Steps 1–5)
 │
 ├── src/                                        # Các module Python tái sử dụng
@@ -149,6 +152,7 @@ Khởi động JupyterLab (`jupyter lab`) và chạy tuần tự từ `01` đế
 1. `notebooks/01_data_collection.ipynb` — Bối cảnh thu thập, giấy phép và sai lệch mẫu.
 2. `notebooks/02_data_exploration.ipynb` — Khám phá dữ liệu, đối chiếu log làm sạch và kiểm định 27 phân mảnh Parquet (~1.5 phút).
 3. `notebooks/03_question_formulation.ipynb` — Đặc tả 6 câu hỏi nghiên cứu và ma trận tiêu chí.
-4. `notebooks/04_data_analysis.ipynb` — Phân tích chuyên sâu Q1–Q4 và huấn luyện/đánh giá các Pipeline ML Q5–Q6 (~5–7 phút).
+4. `notebooks/04_data_analysis.ipynb` — Phân tích chuyên sâu Q1–Q4 và Q5 cơ bản; Q6 trong notebook này deprecated, dùng notebook `07`.
 5. `notebooks/05_project_summary.ipynb` — Tổng hợp phát hiện chính, hạn chế, hướng mở rộng và phản tư cá nhân.
 6. `notebooks/06_q5_experiments.ipynb` — Thí nghiệm mở rộng Q5 (khoảng 2.5 giờ CPU trên Kaggle; trên Kaggle cần gắn dataset sạch và bật Internet). Đặt biến môi trường `Q5_QUICK=1` để chạy thử nhanh trên mẫu nhỏ.
+7. `notebooks/07_q6_experiments.ipynb` — Thí nghiệm Q6 chính, chạy độc lập với dataset sạch đã gắn trên Kaggle; CPU, không cần Internet. Kết quả và tóm tắt được xuất tự động sau khi chạy.
