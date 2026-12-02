@@ -13,5 +13,7 @@ dependencies:
   - matplotlib
   - seaborn
   - scikit-learn
+  - lightgbm
+  - imbalanced-learn
   - scipy
   - openpyxl
