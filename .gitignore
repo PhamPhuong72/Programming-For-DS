@@ -3,18 +3,28 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+# Local copy of the Step 4 cleaned dataset (~1 GB, lives on Kaggle)
+step4_clean_v1/
+step4_clean_v1.zip
+
+# Chart zips are rebuilt by the notebooks; the PNGs in artifacts/ are committed for the team
+artifacts/*.zip
 
 # Python and Jupyter
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .pytest_cache/
+*.egg-info/
 
-# Local environments / editor
+# Local environments / editor / OS / credentials
 .env
 .venv/
 .vscode/
+.idea/
 .DS_Store
+Thumbs.db
+kaggle.json
 
 # Reference notebooks (not part of the submission)
 temp/
