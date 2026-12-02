@@ -101,13 +101,11 @@ Programming-For-DS/
 │   ├── utils.py                                # Tự động dò đường dẫn dữ liệu, streaming Parquet, Bootstrap CI, đồ thị related
 │   └── models.py                               # Xây dựng ColumnTransformer/Pipeline & tính Permutation Importance
 │
-├── artifacts/                                  # Các biểu đồ PNG đã xuất phục vụ báo cáo & thuyết trình
+├── artifacts/                                  # Các biểu đồ PNG bản cuối đã xuất phục vụ báo cáo & thuyết trình
 │   ├── preprocessing_charts/
 │   ├── q1_figures/
 │   ├── q2_finish_airing/
-│   ├── q5_figures/
-│   ├── q6_experiments/
-│   └── slide_charts/
+│   └── q6_experiments/
 │
 ├── data/                                       # Thư mục dữ liệu (không commit file lớn lên Git theo quy định)
 │   ├── raw/                                    # Đặt 3 file gốc từ azathoth42/myanimelist (nếu chạy lại từ đầu)
